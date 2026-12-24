@@ -1,0 +1,18 @@
+{
+  "challenge_module": "RegistryChallenge",
+  "solution_module": "RegistrySolution",
+  "definition_names": [],
+  "theorem_names": [
+    "OptimalBalls.theorem_1_1",
+    "OptimalBalls.theorem_1_2",
+    "OptimalBalls.theorem_1_3",
+    "OptimalBalls.theorem_1_4",
+    "OptimalBalls.proposition_4_1"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}
