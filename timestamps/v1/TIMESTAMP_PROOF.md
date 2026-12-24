@@ -9,7 +9,7 @@ Only 32-byte SHA-256 hashes left the author's workstation to obtain these proofs
 - **Proof Package Generated:** `2026-12-24 05:00:21 UTC`
 - **Manifest (`SHA256SUMS.txt`) SHA-256:** `4597660be6801472057b63fd1ec49218667081f7b24680b61a45b808af31e017`
 - **RFC 3161 Trusted Timestamp (Instant UTC):** **VERIFIED — 2026-12-24 05:00:15 UTC** (signed by DigiCert, serial `0x812F85AA2A52CE88801E4059896D2368`; verified locally with OpenSSL against system CA root bundle)
-- **OpenTimestamps (Bitcoin Blockchain):** **Pending Bitcoin confirmation — submitted 2026-12-24 05:00 UTC** (4 public Bitcoin calendar(s) committed; Bitcoin block inclusion typically completes in 1–2 hours; not yet Bitcoin-confirmed)
+- **OpenTimestamps (Bitcoin Blockchain):** **Confirmed in Bitcoin block #981399 at 2026-12-24 05:59:36 UTC** (block hash `00000000000000000000f86b9b48905180063a81e8cdd04df0793c4750b5c969`; cryptographically verified merkle root)
 
 ## Certified Files & Exact SHA-256 Fingerprints
 | File | Size (bytes) | SHA-256 |
@@ -21,8 +21,8 @@ Only 32-byte SHA-256 hashes left the author's workstation to obtain these proofs
 ## Cryptographic Proof Files in This Folder
 - **RFC 3161 (`.tsr`):** `SHA256SUMS.txt.tsr` certifies `SHA256SUMS.txt` (SHA-256 `4597660be6801472057b63fd1ec49218667081f7b24680b61a45b808af31e017`) at **`2026-12-24 05:00:15 UTC`** via DigiCert (`http://timestamp.digicert.com`), status: **VERIFIED**.
 - **RFC 3161 (`.tsr`):** `dirichlet_optimal_shapes_converge_to_ball_v1.pdf.tsr` certifies `dirichlet_optimal_shapes_converge_to_ball_v1.pdf` (SHA-256 `e0c852ec91170342f4349dd8c34e967e2ab337c1260332ed747470a9e1457f21`) at **`2026-12-24 05:00:15 UTC`** via DigiCert (`http://timestamp.digicert.com`), status: **VERIFIED**.
-- **OpenTimestamps (`.ots`):** `SHA256SUMS.txt.ots` certifies `SHA256SUMS.txt` (SHA-256 `4597660be6801472057b63fd1ec49218667081f7b24680b61a45b808af31e017`) — **Pending Bitcoin confirmation — submitted 2026-12-24 05:00 UTC** (calendars: `https://alice.btc.calendar.opentimestamps.org`, `https://bob.btc.calendar.opentimestamps.org`, `https://btc.calendar.catallaxy.com`, `https://finney.calendar.eternitywall.com`).
-- **OpenTimestamps (`.ots`):** `dirichlet_optimal_shapes_converge_to_ball_v1.pdf.ots` certifies `dirichlet_optimal_shapes_converge_to_ball_v1.pdf` (SHA-256 `e0c852ec91170342f4349dd8c34e967e2ab337c1260332ed747470a9e1457f21`) — **Pending Bitcoin confirmation — submitted 2026-12-24 05:00 UTC** (calendars: `https://alice.btc.calendar.opentimestamps.org`, `https://bob.btc.calendar.opentimestamps.org`, `https://btc.calendar.catallaxy.com`, `https://finney.calendar.eternitywall.com`).
+- **OpenTimestamps (`.ots`):** `SHA256SUMS.txt.ots` certifies `SHA256SUMS.txt` (SHA-256 `4597660be6801472057b63fd1ec49218667081f7b24680b61a45b808af31e017`) — **Confirmed in Bitcoin block #981399 at `2026-12-24 05:59:36 UTC`** (block `00000000000000000000f86b9b48905180063a81e8cdd04df0793c4750b5c969`).
+- **OpenTimestamps (`.ots`):** `dirichlet_optimal_shapes_converge_to_ball_v1.pdf.ots` certifies `dirichlet_optimal_shapes_converge_to_ball_v1.pdf` (SHA-256 `e0c852ec91170342f4349dd8c34e967e2ab337c1260332ed747470a9e1457f21`) — **Confirmed in Bitcoin block #981399 at `2026-12-24 05:59:36 UTC`** (block `00000000000000000000f86b9b48905180063a81e8cdd04df0793c4750b5c969`).
 
 ## Public Links & Third-Party Web Archives
 - **Zenodo:** https://doi.org/10.5281/zenodo.25588727
