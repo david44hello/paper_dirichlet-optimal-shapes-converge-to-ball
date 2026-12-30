@@ -1,0 +1,626 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,enumitem,graphicx}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+\emergencystretch=1.5em
+\hypersetup{
+  pdftitle={Frank and Larson's (2025) Conjecture Holds for Dirichlet Eigenvalue Sums: Optimal Shapes Converge to a Ball},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{question}[theorem]{Open Question}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\cD}{\mathcal{D}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\cX}{\mathcal{X}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\dd}{\,d}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\kb}[1]{\lvert #1\rangle\langle #1\rvert}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\re}{Re}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\dist}{dist}
+\DeclareMathOperator{\Per}{Per}
+
+\title[Optimal shapes for Dirichlet eigenvalue sums]{Frank and Larson's (2025) Conjecture Holds for Dirichlet Eigenvalue Sums: Optimal Shapes Converge to a Ball}
+\author{Dave Goel}
+\subjclass[2020]{Primary 35P15; Secondary 35P20, 49Q10, 49R05}
+\keywords{Dirichlet Laplacian, Riesz means, sums of eigenvalues, spectral shape optimization, Berezin--Li--Yau inequality, Weyl's law, two-term asymptotics, isoperimetric inequality, sets of finite perimeter}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.25588727}{December 24, 2026, 05:00 UTC}\footnotemark[1] \textperiodcentered{} \href{https://mathpreprints.org/ZJPLC.FHQNB}{mathpreprints.org/ZJPLC.FHQNB}
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+Which open sets of volume one in $\R^d$, $d\ge2$, minimize the sum of the first $j$ eigenvalues of the Dirichlet Laplacian? For $j=1$ it is the ball, but for infinitely many $j$ the ball loses. We prove that the best shapes become round again: as $j\to\infty$, minimizing open sets converge to a ball, in measure and up to translations, and so do open sets that are minimizing up to an error smaller than the second term. The same holds at high energy for the sets that maximize a Riesz mean of the eigenvalues, for every order $\gamma\ge1$. This proves, for these orders, a conjecture of Frank and Larson, previously known only among convex sets and among disjoint unions of convex sets. The second term of the optimal value contains the surface area of the ball, with a constant that we identify for $\gamma\ge\frac32$. For $1\le\gamma<\frac32$, and hence also for the sums, its value remains open. For all open sets of finite measure we also prove the inequality of Berezin, Li and Yau with a remainder of the optimal order in terms of the volume, which was an open question for $1\le\gamma<\frac32$.\footnotemark[2]
+\end{abstract}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://mathpreprints.org/ZJPLC.FHQNB}{mathpreprints.org/ZJPLC.FHQNB} and \href{https://github.com/david44hello/paper_dirichlet-optimal-shapes-converge-to-ball/tree/main/timestamps}{timestamp proofs}):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]\raggedright
+\item \textbf{2026-12-24, 05:00 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25588727}{doi:10.5281/zenodo.25588727} (latest \href{https://doi.org/10.5281/zenodo.25588726}{25588726}) \textperiodcentered{} \href{https://github.com/david44hello/paper_dirichlet-optimal-shapes-converge-to-ball/tree/v1}{GitHub v1}
+\item \textbf{2026-12-24, 11:20 UTC} --- v2: \href{https://doi.org/10.5281/zenodo.25597461}{doi:10.5281/zenodo.25597461} \textperiodcentered{} \href{https://github.com/david44hello/paper_dirichlet-optimal-shapes-converge-to-ball/tree/v2}{GitHub v2}
+\item \textbf{2026-12-30, 12:45 UTC} --- v3: \href{https://doi.org/10.5281/zenodo.25791094}{doi:10.5281/zenodo.25791094} \textperiodcentered{} \href{https://github.com/david44hello/paper_dirichlet-optimal-shapes-converge-to-ball/tree/v3}{GitHub v3}
+\end{itemize}}
+\footnotetext[2]{\raggedright \mathchardef\UrlBigBreakPenalty=10000 \renewcommand{\UrlFont}{\ttfamily\scriptsize}Lean~4 source: \url{https://github.com/david44hello/paper_dirichlet-optimal-shapes-converge-to-ball/tree/main/lean}}
+\setcounter{footnote}{2}
+
+\section{Introduction}
+\suppressfloats[t]
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig1_convergence.pdf}
+\caption{How far can a nearly optimal set $\Omega_\lambda$ of volume one be from a ball $B$ of volume one? The distance is the volume of $\Omega_\lambda\triangle(B+y)$ for the best translation $y$, and the order of the Riesz mean is $\gamma\ge1$. (a)~The distance was known to go to zero if only convex sets are admitted \cite{FL1,FLc}, or only disjoint unions of convex sets \cite{FL3}. (b)~It goes to zero if all open sets are admitted, by Theorems~\ref{thm:main} and \ref{thm:sum}. Nearly optimal means optimal up to an error that is smaller than the second term. The sets and the curves are a sketch, because the theorems give no rate.}\label{fig:ball}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig2_surface_coefficient.pdf}
+\caption{How large is the surface term for the best sets of volume one? The picture shows the number $s_{\gamma,d}$ of Theorem~\ref{thm:main}, divided by the coefficient $\frac14L_{\gamma,d-1}$ in \eqref{eq:FL}. The quotient cannot be larger than one, because the ball is one of these sets. (a)~For $\gamma\ge\frac32$ it was known that every open set loses at least a term of this order \cite{Weidl,GW}. For $1\le\gamma<\frac32$ this was an open question. (b)~The quotient is larger than $\frac15$ for all $\gamma\ge1$, by Proposition~\ref{prop:fifth}, and it is equal to one for $\gamma\ge\frac32$.}\label{fig:constant}
+\end{figure}
+
+\subsection*{The question}
+Let $d\ge2$. For a nonempty open set $\Omega\subset\R^d$ of finite measure let $-\Delta_\Omega$ be the Dirichlet Laplacian and $\lambda_1(\Omega)\le\lambda_2(\Omega)\le\dots$ its eigenvalues. In the plane they are the squares of the frequencies of a drum of shape $\Omega$. The sum $\lambda_1(\Omega)+\dots+\lambda_j(\Omega)$ is the ground state energy of $j$ spinless free fermions in the container $\Omega$. Which container of volume one has the lowest energy?
+
+For $j=1$ it is the ball, as Rayleigh conjectured and Faber and Krahn proved \cite{Henrot,Larson}. For larger $j$ the ball often loses. In the plane the disk is a saddle point of the sum for infinitely many $j$, by a recent result of Baur \cite{Baur}, and for $d\ge3$ and all $j$ outside a set of density zero there is an ellipsoid close to the ball that has a smaller sum than the ball \cite{GoelDrums}. But one expects the best shapes to become round again as $j$ grows, because in Weyl's law the first term involves only the volume of $\Omega$ and the second involves the surface area, which is smallest for the ball.
+
+It was an open problem whether this is true. Larson \cite{Larson} studied convex sets and asked whether convexity can be dropped. Frank and Larson call this ``a challenging open question from shape optimization theory'' \cite[p.~3 of the arXiv version]{FL1}. In 2025 they ``arrive at the conjecture'' \cite[p.~6 of the arXiv version]{FL2} that the optimal sets converge, ``in some sense, to a ball'', and they return to it in \cite{FLc,FL3}. They work with Riesz means, which we define below, and they remark that the optimization of the sums is essentially the same as the case $\gamma=1$ \cite[p.~8 of the arXiv version]{FLc}. For the sums the conjecture is also stated by Baur \cite[p.~2]{Baur}. For Riesz means of order $\gamma\ge1$ the convergence was proved if only convex sets are admitted \cite{FL1,FLc}, after earlier results by Larson \cite{Larson}, or only disjoint unions of convex sets \cite{FL3}. \emph{We prove it for all open sets and all orders $\gamma\ge1$, and for the sums}, see Theorems~\ref{thm:main} and \ref{thm:sum} and Figure~\ref{fig:ball}.
+
+The interest in optimal shapes for large $j$ comes in large part from P\'olya's conjecture \cite{Polya}, see \cite[p.~8 of the arXiv version]{FLc}. Colbois and El Soufi \cite{CES} showed that this conjecture is equivalent to a statement on the smallest value of the single eigenvalue $\lambda_j$ at a fixed volume, as $j\to\infty$. Bucur \cite[p.~28]{Bucur17} asks for the limit of the optimal shapes in this case. For a single eigenvalue this remains open and our method does not apply, whereas for the sums we can answer the question.
+
+Theorem~\ref{thm:remainder} is about a second question. In the problem list of the Oberwolfach workshop on low eigenvalues in 2009, Weidl asks whether one can strengthen the inequality of Li and Yau by a correction term, perhaps with the surface area of the boundary \cite[p.~414, Problem~(4)]{OWR}. The list reports first results, and it adds that for $\gamma<\frac32$ ``further improvements seem possible and desirable''. For all $\gamma\ge1$ and all open sets of finite measure we prove a correction term of the order of the surface term of a ball with the same volume. The surface area of $\Omega$ itself cannot appear in such a bound, because it can be arbitrarily large at a fixed volume.
+
+\subsection*{Results}
+For $\gamma\ge1$ and $\lambda>0$ let
+\[
+ S_\gamma(\Omega,\lambda)=\Tr(-\Delta_\Omega-\lambda)_-^\gamma=\sum_i(\lambda-\lambda_i(\Omega))_+^\gamma .
+\]
+This is the Riesz mean of order $\gamma$. For a fixed set the case $\gamma=1$ is equivalent to the sums of the first $j$ eigenvalues, by a Legendre transform. We write $\dd p$ for the Lebesgue measure on $\R^d$ divided by $(2\pi)^d$ if the variable is a momentum, and $L_{\gamma,d}=\int(1-p^2)_+^\gamma\dd p$. The inequality of Berezin \cite{Berezin} and Li and Yau \cite{LY} is
+\begin{equation}\label{eq:BLY}
+ S_\gamma(\Omega,\lambda)\le L_{\gamma,d}\,\lambda^{\gamma+d/2}\,\abs\Omega .
+\end{equation}
+By Weyl's law it is an equality to leading order as $\lambda\to\infty$. If $\Omega$ is bounded and has a Lipschitz boundary, then Frank and Larson \cite{FL1}, see also \cite[Theorem 1.1]{FL2}, proved
+\begin{equation}\label{eq:FL}
+ S_\gamma(\Omega,\lambda)=L_{\gamma,d}\,\lambda^{\gamma+d/2}\,\abs\Omega-\tfrac14L_{\gamma,d-1}\,\lambda^{\gamma+(d-1)/2}\,\cH^{d-1}(\partial\Omega)+o\big(\lambda^{\gamma+(d-1)/2}\big) .
+\end{equation}
+If the error term were uniform in $\Omega$, then for large $\lambda$ the sets of volume one with the largest $S_\gamma(\Omega,\lambda)$ would be the ones with nearly the smallest surface area, and these are close to a ball. But the error term depends on $\Omega$, and an optimal set changes with $\lambda$. It could have more and more holes, or pieces, or a boundary with more and more structure on the scale $\lambda^{-1/2}$ of the wavelength. For such a set the surface area need not give the right second term, and we need estimates that hold for all open sets at once.
+
+Let $B$ be the ball with center $0$ and volume $1$, and let $\Per(E)$ be the perimeter of a measurable set $E$ in the sense of De Giorgi. The first theorem says that every open set whose volume is not very small loses in \eqref{eq:BLY} at least a term of the order of the surface term of a ball with the same volume.
+
+\begin{theorem}[Remainder for all open sets]\label{thm:remainder}
+Let $d\ge2$ and $\gamma\ge1$. There is $c>0$, depending only on $d$ and $\gamma$, such that for all nonempty open sets $\Omega\subset\R^d$ of finite measure, all $\lambda>0$ and all $j\ge1$
+\begin{gather}
+ S_\gamma(\Omega,\lambda)\le L_{\gamma,d}\,\lambda^{\gamma+d/2}\,\abs\Omega-c\,\lambda^\gamma\min\Big(\lambda^{d/2}\abs\Omega,\ \big(\lambda^{d/2}\abs\Omega\big)^{1-1/d}\Big),\label{eq:rem1}\\
+ \lambda_1(\Omega)+\dots+\lambda_j(\Omega)\ge\abs\Omega^{-2/d}\big(K_d\,j^{1+2/d}+c\,j^{1+1/d}\big) .\label{eq:rem2}
+\end{gather}
+Here $K_d=\frac d{d+2}\,\rho_1^{-2/d}$ and $\rho_1=\int\one(p^2<1)\dd p$.
+\end{theorem}
+
+By \eqref{eq:FL} the second terms have the optimal order. For $\gamma\ge\frac32$ remainders of this order are known for all open sets of finite measure. Weidl \cite{Weidl} proved one that contains the measure of the projection of a part of the set, see also \cite{GLW}, and Geisinger and Weidl \cite[Section 6]{GW} proved \eqref{eq:rem1} with an explicit constant if $\gamma\ge\frac32$ and $\gamma+\frac{d-1}2\ge3$. If one uses the result of \cite{Weidl} in all coordinate directions, then the inequality of Loomis and Whitney gives \eqref{eq:rem1} for all $\gamma\ge\frac32$. It was stated as an open question in \cite{Weidl,GLW}, see also \cite{OWR}, whether there are such remainders for $1\le\gamma<\frac32$. Theorem~\ref{thm:remainder} gives a positive answer, and an explicit constant is in \cite[Theorem~1.1]{GoelPolya}. Earlier, Frank, Larson and Pfeiffer \cite{FLP} had proved for all open sets of finite measure and all $\gamma\ge1$ that the right side of \eqref{eq:BLY} can be multiplied by a factor $1-ce^{-c'\lambda^{1/2}\abs\Omega^{1/d}}$.
+
+For $\gamma=1$, such remainders were known for special sets. One of the optimal order was proved for convex sets \cite{Larson,FL1}, and one of almost this order for polygons and for other sets in $\R^2$ with conditions on the boundary \cite{KVW}. For the sums on a general bounded open set there are remainders of order $j$, which is smaller than the order $j^{1+1/d}$ of the surface term. Melas \cite{Melas} proved one that contains the moment of inertia, and Wang and Xie \cite{WX} proved one with an explicit constant that depends only on the volume. At a fixed volume, the best constants for large $\lambda$ and $j$ are given by the next two theorems.
+
+\begin{theorem}\label{thm:main}
+Let $d\ge2$ and $\gamma\ge1$. There is a number $s_{\gamma,d}$ with $0<s_{\gamma,d}\le\frac14L_{\gamma,d-1}$ and the following properties.
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+\item As $\lambda\to\infty$
+\[
+ \sup_{\abs\Omega=1}S_\gamma(\Omega,\lambda)=L_{\gamma,d}\,\lambda^{\gamma+d/2}-s_{\gamma,d}\,\Per(B)\,\lambda^{\gamma+(d-1)/2}+o\big(\lambda^{\gamma+(d-1)/2}\big) .
+\]
+\item Let $\Omega_\lambda$ be open sets of volume $1$ with $S_\gamma(\Omega_\lambda,\lambda)\ge\sup_{\abs\Omega=1}S_\gamma(\Omega,\lambda)-o(\lambda^{\gamma+(d-1)/2})$. Then
+\[
+ \inf_{y\in\R^d}\abs{\Omega_\lambda\triangle(B+y)}\longrightarrow0\qquad(\lambda\to\infty) .
+\]
+\item If $\gamma\ge\frac32$, then $s_{\gamma,d}=\frac14L_{\gamma,d-1}$.
+\end{enumerate}
+\end{theorem}
+
+The number $s_{\gamma,d}$ is the infimum of the energy per area of a wall that is flat on a large scale. We define it in Section~\ref{sec:cells} by a minimum problem, in which the wall may have any structure on the scale of the wavelength. Part (iii) says that for $\gamma\ge\frac32$ no structure is better than a smooth boundary, see Figure~\ref{fig:constant}. For the sums of the eigenvalues we use the numbers $K_d$ and $\rho_1$ of Theorem~\ref{thm:remainder}.
+
+
+\begin{theorem}\label{thm:sum}
+Let $d\ge2$ and let $M_j$ be the infimum of $\lambda_1(\Omega)+\dots+\lambda_j(\Omega)$ over all open sets $\Omega$ of volume $1$. As $j\to\infty$
+\[
+ M_j=K_d\,j^{1+2/d}+s_{1,d}\,\Per(B)\,(j/\rho_1)^{1+1/d}+o\big(j^{1+1/d}\big) .
+\]
+If $\Omega_j$ are open sets of volume $1$ with $\lambda_1(\Omega_j)+\dots+\lambda_j(\Omega_j)\le M_j+o(j^{1+1/d})$, then $\inf_y\abs{\Omega_j\triangle(B+y)}\to0$.
+\end{theorem}
+
+The convergence is in measure. For nearly optimal sets it cannot be improved to a convergence in the Hausdorff distance, because one can add small sets far away. The same is true for the Hausdorff distance of the complements, because one can remove a point from a set without changing its eigenvalues. For the sum of the first $j$ eigenvalues at a fixed volume Freitas \cite{Freitas} proved the first term of the asymptotics. Minimizers exist in the class of quasi-open sets \cite{Bucur,MP}, and for the sums they are, up to sets of capacity zero, open sets with a boundary that is smooth outside a small closed set \cite{BMPV,MTV}. Our theorems also hold for quasi-open sets, see Appendix~\ref{app:quasi}.
+
+We obtain the theorems from a lower semicontinuity of the second term. It holds for all sequences of open sets and is of interest already for a constant sequence.
+
+\begin{theorem}\label{thm:lsc}
+Let $d\ge2$ and $\gamma\ge1$. Let $\lambda_n\to\infty$ and let $\Omega_n$ be open sets with bounded volumes and $\one_{\Omega_n}\to\one_E$ in $L^1_{\rm loc}(\R^d)$. Then
+\[
+ \limsup_{n\to\infty}\ \lambda_n^{-\gamma-(d-1)/2}\Big(S_\gamma(\Omega_n,\lambda_n)-L_{\gamma,d}\,\lambda_n^{\gamma+d/2}\,\abs{\Omega_n}\Big)\le-s_{\gamma,d}\,\Per(E) .
+\]
+In particular, for every open set $\Omega$ of finite measure and every $\gamma\ge\frac32$
+\[
+ \limsup_{\lambda\to\infty}\ \lambda^{-\gamma-(d-1)/2}\Big(S_\gamma(\Omega,\lambda)-L_{\gamma,d}\,\lambda^{\gamma+d/2}\,\abs\Omega\Big)\le-\tfrac14L_{\gamma,d-1}\,\Per(\Omega) .
+\]
+\end{theorem}
+
+The right side is $-\infty$ if the perimeter is infinite. For a fixed set of finite perimeter we prove the last inequality for every order $\gamma>0$ in \cite{GoelModes}.
+
+\subsection*{Idea of the proof}
+For convex sets Frank and Larson control the error term in \eqref{eq:FL} by the surface area and the inradius \cite{FL1,FL2}. For general open sets we know no such control, and we do not need it. An inequality in one direction is enough, and it has to hold only in the limit. This is the lower semicontinuity in Theorem~\ref{thm:lsc}, and trial sets give the opposite bound.
+
+We scale the energy to one, so that the sets have a large volume $R^d$ and the second term in \eqref{eq:FL} is of order $R^{d-1}$. To explain the argument, take $\gamma=1$ and let $\Gamma$ be the spectral projection of $-\Delta_\Omega$ for energies below one. The proof of \eqref{eq:BLY} by Berezin, Li and Yau gives more than the inequality: it writes the difference of the two sides as an integral,
+\[
+ L_{1,d}\abs\Omega-S_1(\Omega,1)=\int\cD(x)\dd x,\qquad\cD\ge0 .
+\]
+For nearly optimal sets the integral is at most of the order $R^{d-1}$. We show that it is not smaller than $s_{1,d}$ times the surface area of a ball of volume $R^d$, up to a smaller error. Three facts are needed.
+
+First, the integral of $\cD$ controls the measure of $\Omega\triangle(\Omega+z)$ for all $\abs z\le1$ (Lemma~\ref{lem:surface}). This gives Theorem~\ref{thm:remainder}, and it gives compactness. If we scale the sets back to volume one, then after translations subsequences converge locally to sets of finite perimeter.
+
+Second, the energy is local. For smooth functions $f$ that vary on the scale $R$ the integral of $f\cD$ is equal to an energy that is localized with $f$, up to an error of the order $R^{d-2}\log R$ (Lemma~\ref{lem:local}). This is smaller than $R^{d-1}$.
+
+Third, we can compare with a flat wall. Near a point of its reduced boundary the limit set looks like a half-space. We cut out a cube there, and we want to continue the state in the cube by a state of a half-space. This is possible because one can add states in the same region. If $\varphi^2+\psi^2\le1$, then $\varphi\Gamma\varphi+\psi F\psi$ is again between $0$ and $1$, where $F$ is the projection for the whole space. In this way we get a state that has a flat wall outside the cube, and by definition its energy per area is at least $s_{1,d}$ (Lemma~\ref{lem:cube}).
+
+Hence the integral of $\cD$ is at least $s_{1,d}R^{d-1}$ times the perimeter of the limit set, up to a smaller error, and we obtain Theorem~\ref{thm:lsc}. For the opposite bound we take a polytope close to a ball and put nearly optimal walls on its faces (Lemma~\ref{lem:polytope}). For nearly optimal sets the integral of $\cD$ is therefore at most $s_{1,d}R^{d-1}$ times the surface area of $B$, up to a smaller error. By the isoperimetric inequality this is possible only if the limit is a ball, and it also prevents the sets from breaking into pieces that move away from each other (Lemma~\ref{lem:compact}).
+
+For $\gamma\ge\frac32$ we compare with one-dimensional problems in the direction of the normal, as Weidl did in \cite{Weidl}. This uses the inequality of Laptev and Weidl \cite{LW} with sharp constants for operator-valued potentials, and it gives the value of $s_{\gamma,d}$ (Lemma~\ref{lem:flat}).
+
+\medskip\noindent\textbf{Conventions.} $C,c>0$ are constants that depend only on $d$ and $\gamma$, if nothing else is said, and may change from line to line. We write $\abs x$ for the Euclidean norm. Functions in $H^1_0(\Omega)$ are extended by zero.
+
+\section{The excess and its density}\label{sec:excess}
+In this section we prove Theorem~\ref{thm:remainder} and the first two facts from the idea of the proof. Lemma~\ref{lem:surface} compares the difference of the two sides of \eqref{eq:BLY} with the measure of $\Omega\triangle(\Omega+z)$ for short shifts $z$. This measure replaces the surface area on the scale of the wavelength. For Lemma~\ref{lem:local} we write the difference as an integral in two ways. The first integrand is nonnegative, but its value at a point depends on the whole state, whereas the second is a local energy density with no definite sign. The lemma says that when we integrate them against a function that varies on a large scale, the two integrals agree up to an error smaller than a surface term. We need the parameter $\theta$ below only for $\gamma>1$, where $S_\gamma$ is a weighted integral of the case $\gamma=1$ over the energy. On a first reading one can take $\theta=1$.
+
+\subsection{The excess}
+For $0<\theta\le1$ let $e_\theta(p)=p^2-\theta$, $g_{\theta,\pm}=((e_\theta)_\pm)^{1/2}$ and $L_\theta=\int(e_\theta)_-\dd p=\theta^{1+d/2}L_{1,d}$. We use the same letters for the operators with these symbols. Let $\Omega$ be open with $\abs\Omega<\infty$. We also write $\one_\Omega$ for the operator of multiplication. We call an operator $\Gamma$ in $L^2(\R^d)$ \emph{admissible} for $\Omega$ if $0\le\Gamma\le\one_\Omega$ and
+\[
+ \Gamma=\sum_l\nu_l\kb{G_l},\qquad\nu_l\ge0,\quad G_l\in H^1_0(\Omega)\text{ orthonormal},\qquad\sum_l\nu_l\big(1+\norm{\nabla G_l}^2\big)<\infty .
+\]
+Let $\rho=\sum_l\nu_l\abs{G_l}^2$, $t=\sum_l\nu_l\abs{\nabla G_l}^2$, and
+\[
+ \cX_\theta(\Gamma,\Omega)=\int\big(t-\theta\rho+L_\theta\one_\Omega\big)\dd x .
+\]
+By the variational principle $\cX_\theta(\Gamma,\Omega)\ge L_\theta\abs\Omega-\Tr(-\Delta_\Omega-\theta)_-$, with equality for the spectral projection $\Gamma^\theta_\Omega=\one(-\Delta_\Omega<\theta)$. Since $L_\theta\abs\Omega=\Tr g_{\theta,-}\one_\Omega g_{\theta,-}$,
+\begin{equation}\label{eq:excess}
+ \cX_\theta(\Gamma,\Omega)=\int\cD_\theta(x)\dd x,\qquad\cD_\theta(x)=\big(g_{\theta,+}\Gamma g_{\theta,+}\big)(x,x)+\big(g_{\theta,-}(\one_\Omega-\Gamma)g_{\theta,-}\big)(x,x)\ge0 .
+\end{equation}
+In particular this is not negative, and this proves \eqref{eq:BLY} for $\gamma=1$. The first term of $\cD_\theta$ measures the part of the state with momenta $p^2>\theta$, and the second one the part that is missing at momenta $p^2<\theta$, both with the weight $\abs{p^2-\theta}$.
+ For the other values of $\gamma$ let $m_1$ be the point measure at $\theta=1$, and for $\gamma>1$ let $m_\gamma$ be the measure $\gamma(\gamma-1)(1-\theta)^{\gamma-2}\dd\theta$ on $(0,1)$. It has the mass $\gamma$, and
+\[
+ (1-E)_+^\gamma=\int(\theta-E)_+\dd m_\gamma(\theta)\qquad(E\ge0) .
+\]
+So $S_\gamma(\Omega,1)=\int\Tr(-\Delta_\Omega-\theta)_-\dd m_\gamma(\theta)$, $L_{\gamma,d}=\int L_\theta\dd m_\gamma(\theta)$, and
+\begin{equation}\label{eq:Xgamma}
+ \cX_\gamma(\Omega):=L_{\gamma,d}\abs\Omega-S_\gamma(\Omega,1)=\int\cX_\theta(\Gamma_\Omega^\theta,\Omega)\dd m_\gamma(\theta) .
+\end{equation}
+It will be clear from the context whether the index is $\theta$ or $\gamma$. By scaling
+\begin{equation}\label{eq:scaling}
+ S_\gamma(\Omega,\lambda)-L_{\gamma,d}\,\lambda^{\gamma+d/2}\abs\Omega=-\lambda^\gamma\,\cX_\gamma(\lambda^{1/2}\Omega) .
+\end{equation}
+
+\begin{lemma}\label{lem:surface}
+Let $V(\Omega)=\int_{\abs z\le1}\abs{\Omega\triangle(\Omega+z)}\dd z$. For $\frac12\le\theta\le1$ and all admissible $\Gamma$ we have $\cX_\theta(\Gamma,\Omega)\ge c\,V(\Omega)$. So $\cX_\gamma(\Omega)\ge c\,V(\Omega)$.
+\end{lemma}
+\begin{proof}
+Let $e_p(x)=e^{ip\cdot x}$ and $p^2<\theta<k^2$. We have $\ip{e_k}{\one_\Omega e_p}=\ip{e_k}{(\one_\Omega-\Gamma)e_p}+\ip{e_k}{\Gamma e_p}$, where all operators act on functions on $\Omega$. So
+\[
+ \abs{\ip{e_k}{\one_\Omega e_p}}^2\le2\abs{\ip{e_k}{(\one_\Omega-\Gamma)e_p}}^2+2\abs{\ip{e_k}{\Gamma e_p}}^2 .
+\]
+We multiply this by $\min(\theta-p^2,k^2-\theta)$ and integrate over $p$ and $k$. For the first term on the right side we use the bound $\theta-p^2$, and the integral over $k$ gives $\norm{(\one_\Omega-\Gamma)e_p}^2$. Since $(\one_\Omega-\Gamma)^2\le\one_\Omega-\Gamma$, the result is at most $2\Tr g_{\theta,-}(\one_\Omega-\Gamma)g_{\theta,-}$. In the same way the second term gives at most $2\Tr g_{\theta,+}\Gamma g_{\theta,+}$. Since $\ip{e_k}{\one_\Omega e_p}=\hat\one_\Omega(k-p)$,
+\[
+ 2\,\cX_\theta(\Gamma,\Omega)\ge\int J_\theta(K)\,\abs{\hat\one_\Omega(K)}^2\dd K,
+\]
+with
+\[
+ J_\theta(K)=\int\one\big(p^2<\theta<(p+K)^2\big)\,\min\big(\theta-p^2,(p+K)^2-\theta\big)\dd p .
+\]
+We have $J_\theta(K)\ge c\min(K^2,1)$. For small $\abs K$ we consider the $p$ with $p\cdot K\ge\frac12\theta^{1/2}\abs K$ and $0<\theta-p^2\le\frac14\theta^{1/2}\abs K$. For them $(p+K)^2-\theta\ge\frac34\theta^{1/2}\abs K$, and the integral of $\theta-p^2$ over this set is at least $cK^2$. For large $\abs K$ all $p$ with $p^2\le\frac\theta2$ contribute at least $\frac\theta2$, and for the other $K$ the claim follows by continuity. Finally
+\[
+ \abs{\Omega\triangle(\Omega+z)}=\int2\big(1-\cos(K\cdot z)\big)\abs{\hat\one_\Omega(K)}^2\dd K\le C\int\min(K^2,1)\abs{\hat\one_\Omega(K)}^2\dd K\qquad(\abs z\le1) .
+\]
+The last statement follows because $m_\gamma([\frac12,1])>0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:remainder}]
+Let $k\ge1$ be the smallest integer for which the ball $B_k(0)$ has at least the volume $2\abs\Omega$. The integral of $\abs{\Omega\cap(\Omega+z)}$ over all $z$ is $\abs\Omega^2$. So the mean of $\abs{\Omega\triangle(\Omega+z)}=2\abs\Omega-2\abs{\Omega\cap(\Omega+z)}$ over $\abs z\le k$ is at least $\abs\Omega$. We have $\abs{\Omega\triangle(\Omega+kz)}\le k\abs{\Omega\triangle(\Omega+z)}$, and therefore
+\begin{equation}\label{eq:Vlower}
+ V(\Omega)\ge\frac{c\,\abs\Omega}k\ge c\,\min\big(\abs\Omega,\abs\Omega^{1-1/d}\big) .
+\end{equation}
+With Lemma~\ref{lem:surface} and \eqref{eq:scaling} this proves \eqref{eq:rem1}. For \eqref{eq:rem2} let $\Lambda=(j/(\rho_1\abs\Omega))^{2/d}$. We have $L_{1,d}=\frac2{d+2}\rho_1$, and so $\Lambda j-L_{1,d}\Lambda^{1+d/2}\abs\Omega=K_d\abs\Omega^{-2/d}j^{1+2/d}$. Since $\sum_{i\le j}(\Lambda-\lambda_i(\Omega))\le S_1(\Omega,\Lambda)$, \eqref{eq:rem1} gives
+\[
+ \sum_{i\le j}\lambda_i(\Omega)\ge\Lambda j-S_1(\Omega,\Lambda)\ge K_d\abs\Omega^{-2/d}j^{1+2/d}+c\,\Lambda\,\min\big(j/\rho_1,(j/\rho_1)^{1-1/d}\big) ,
+\]
+and the last term is at least $c\abs\Omega^{-2/d}j^{1+1/d}$ with another constant $c$, since $j\ge1$.
+\end{proof}
+
+\subsection{The local energy}
+For a real bounded Lipschitz function $f$ let
+\[
+ \cB_\theta(f)=\int\Big(f\,\big(t-\theta\rho+L_\theta\one_\Omega\big)+\tfrac12\nabla f\cdot\nabla\rho\Big)\dd x .
+\]
+This is linear in $f$. If $\varphi$ is a real bounded Lipschitz function and $\abs\varphi\le1$, then $\varphi\Gamma\varphi$ is admissible for $\Omega\cap\{\varphi\ne0\}$. Its density is $\varphi^2\rho$, and the density of its kinetic energy is $t_\varphi=\varphi^2t+\frac12\nabla\varphi^2\cdot\nabla\rho+\abs{\nabla\varphi}^2\rho$. So
+\begin{equation}\label{eq:IMS}
+ \int\big(t_\varphi-\theta\varphi^2\rho+L_\theta\varphi^2\one_\Omega\big)\dd x=\cB_\theta(\varphi^2)+\int\abs{\nabla\varphi}^2\rho\dd x .
+\end{equation}
+
+\begin{lemma}\label{lem:local}
+Let $C_0>0$ and let $\cF$ be a bounded set of real functions in $C_c^\infty(B_1(0))$. Let $R\ge2$, $0<\theta\le1$, $\abs\Omega\le C_0R^d$, and let $\Gamma$ be admissible for $\Omega$ with $\int(\rho+t)\dd x\le C_0R^d$. Then for all $f\in\cF$ and $f_R(x)=f(x/R)$
+\[
+ \Big|\int f_R\,\cD_\theta\dd x-\cB_\theta(f_R)\Big|\le C\,R^{d-2}\log R ,
+\]
+where $C$ depends on $d$, $C_0$ and $\cF$.
+\end{lemma}
+\begin{proof}
+Let $f\in C_c^\infty$ be real and let $g$ be one of the operators $g_{\theta,\pm}$. We have $gfg=\frac12(fg^2+g^2f)-\frac12[[f,g],g]$ in the sense of quadratic forms on $H^1$. Since $g_{\theta,+}^2-g_{\theta,-}^2=-\Delta-\theta$, the sum of the terms with $g^2$ is
+\begin{align*}
+ &\sum_l\nu_l\Big(\re\ip{\nabla(fG_l)}{\nabla G_l}-\theta\ip{fG_l}{G_l}\Big)+\re\Tr f\,g_{\theta,-}^2\,\one_\Omega\\
+ &\qquad=\int\Big(f\,(t-\theta\rho)+\tfrac12\nabla f\cdot\nabla\rho\Big)\dd x+L_\theta\int_\Omega f\dd x=\cB_\theta(f) ,
+\end{align*}
+because the kernel of $g_{\theta,-}^2$ on the diagonal is $L_\theta$. Therefore
+\[
+ \int f\cD_\theta\dd x-\cB_\theta(f)=-\tfrac12\Tr\,[[f,g_{\theta,+}],g_{\theta,+}]\,\Gamma-\tfrac12\Tr\,[[f,g_{\theta,-}],g_{\theta,-}]\,(\one_\Omega-\Gamma) .
+\]
+Let $G=\Gamma$ if $g=g_{\theta,+}$, and $G=\one_\Omega-\Gamma$ if $g=g_{\theta,-}$. Let $\hat f(q)=\int e^{-iq\cdot x}f(x)\dd x$ and $m_q(p)=(g(p+q)-g(p))^2$. In the momentum representation $[[f,g],g]$ has the kernel $\hat f(p-p')(g(p)-g(p'))^2$. So it is the integral of $\hat f(q)e^{iq\cdot x}m_q$ over $q$. By the Cauchy--Schwarz inequality for the Hilbert--Schmidt norm, and since $e^{iq\cdot x}m_qe^{-iq\cdot x}=m_{-q}$,
+\[
+ \big|\Tr\,[[f,g],g]\,G\big|\le\int\abs{\hat f(q)}\,\big(\Tr m_qG\big)^{1/2}\big(\Tr m_{-q}G\big)^{1/2}\dd q .
+\]
+We claim that
+\begin{equation}\label{eq:mq}
+ \Tr m_qG\le CR^d\,\min(q^2,1)\Big(1+\log\frac1{\min(\abs q,1)}+q^2\Big) .
+\end{equation}
+This is an elementary estimate, and we prove it in Appendix~\ref{app:mq}. We have $\hat f_R(q)=R^d\hat f(Rq)$, and so
+\[
+ \int\abs{\hat f_R(q)}\,\min(q^2,1)\Big(1+\log\frac1{\min(\abs q,1)}+q^2\Big)\dd q\le CR^{-2}\log R
+\]
+uniformly for $f\in\cF$. This proves the lemma.
+\end{proof}
+
+The factor $R^{d-2}$ in the lemma comes from two derivatives of $f_R$, and the logarithm comes from the square roots in $g_{\theta,\pm}$, which are not smooth at $p^2=\theta$.
+By a change of $R$ by a constant factor, the lemma also holds for bounded sets $\cF$ in $C_c^\infty(B_r(0))$ for every $r$, with a constant that depends on $r$.
+
+For the spectral projections $\Gamma=\Gamma_\Omega^\theta$ the assumptions of the lemma hold if $\abs\Omega\le CR^d$. In fact, $\one(E<\theta)\le e\cdot e^{-E/\theta}$, and the heat kernel of $-\Delta_\Omega$ is at most the one of the whole space, so
+\begin{equation}\label{eq:rho}
+ \rho\le C,\qquad\int t\dd x\le\theta\int\rho\dd x\le C\abs\Omega .
+\end{equation}
+
+\section{The surface energy}\label{sec:cells}
+We define the constant $s_{\gamma,d}$ as the infimum of the energy per area of a wall. A cell is a piece of a wall that is flat outside a cube, while inside the cube it can have any shape (Figure~\ref{fig:cell}). We use cells in two ways. In Lemma~\ref{lem:polytope} we put them on the faces of a large polytope to obtain sets of small energy, which later give one of the two bounds in Theorem~\ref{thm:main}(i) and Theorem~\ref{thm:sum}. In Lemma~\ref{lem:cube} we go in the other direction: we cut a cube out of an arbitrary set at a flat piece of its boundary and complete it to a cell. This is the third fact from the idea of the proof.
+
+\subsection{Cells}
+Let $F_\theta=\one(-\Delta<\theta)$ in $L^2(\R^d)$. Its density is the constant $\rho_\theta=\theta^{d/2}\rho_1$, the density of its kinetic energy is a constant $t_\theta$ with $t_\theta-\theta\rho_\theta+L_\theta=0$, and its current is zero. So for a Lipschitz function $\psi$ with compact support the operator $\psi F_\theta\psi$ has the densities
+\begin{equation}\label{eq:sea}
+ \rho=\psi^2\rho_\theta,\qquad t=\psi^2t_\theta+\abs{\nabla\psi}^2\rho_\theta,\qquad t-\theta\rho+L_\theta\psi^2=\rho_\theta\abs{\nabla\psi}^2 .
+\end{equation}
+For functions $\psi$ without compact support we use these densities as well.
+
+Let $\cH=\{x_d<0\}$, $\psi_0(x)=\min(1,(-x_d)_+)$ and $Q_S=(-S,S)^d$. A \emph{cell} of size $S\ge1$ consists of an open set $O$, a Lipschitz function $\psi$ on $\R^d$ with $0\le\psi\le1$ and $\psi=0$ outside of $O$, and a strongly measurable family of operators $\Gamma'_\theta$, $0<\theta\le1$, with the following properties. There is a compact set $K\subset Q_S$ such that $O=\cH$ and $\psi=\psi_0$ outside of $K$. The $\Gamma_\theta'$ are admissible for a bounded open subset of $O$, they vanish outside of $K$, and $0\le\Gamma_\theta'\le(1-\psi^2)\one_O$. We consider the operators
+\[
+ \Gamma_\theta=\Gamma'_\theta+\psi F_\theta\psi ,
+\]
+which satisfy $0\le\Gamma_\theta\le\one_O$. Let $\rho$ and $t$ be the sums of the densities of the two terms. The energy of the cell is
+\[
+ \Sigma=\int\int_{Q_S}\big(t-\theta\rho+L_\theta\one_O\big)\dd x\dd m_\gamma(\theta),\qquad\text{and}\qquad s_{\gamma,d}=\inf\frac\Sigma{(2S)^{d-1}} ,
+\]
+where the infimum is taken over all cells of all sizes $S\ge1$ for which the integral converges. By \eqref{eq:sea} the integrand is zero outside of $K$, except in the layer $-1<x_d<0$, where it is $\rho_\theta+L_\theta(1-\psi_0^2)$. We call this a wall. The cell with $K=\emptyset$ shows that $s_{\gamma,d}<\infty$.
+
+\begin{figure}[ht]
+\centering
+\includegraphics{fig3_cell.pdf}
+\caption{A cell. The open set $O$ equals the half-space $\cH$ outside the compact set $K$, while inside $K$ it can have bumps, holes and islands. Outside $K$ the state is also that of a flat wall. The energy of the cell is the integral over the cube $Q_S$, and $s_{\gamma,d}$ is the infimum of the energy per area of the wall over all shapes and states in $K$.}\label{fig:cell}
+\end{figure}
+
+\begin{lemma}\label{lem:polytope}
+Let $\Pi$ be a bounded convex open polytope. For every cell there is a constant $C$, depending on the cell and on $\Pi$, such that for all $R\ge1$ there are an open set $\Omega_R$ with $\abs{\Omega_R\triangle R\Pi}\le CR^{d-1}$ and admissible operators $\Gamma_\theta$ for $\Omega_R$ with
+\[
+ \int\cX_\theta(\Gamma_\theta,\Omega_R)\dd m_\gamma(\theta)\le\frac\Sigma{(2S)^{d-1}}\,\Per(\Pi)\,R^{d-1}+CR^{d-2} .
+\]
+Moreover, $\Omega_R$ and $R\Pi$ are equal at distances of more than $C$ from $\partial(R\Pi)$, and $\abs{\Tr\Gamma_1-\rho_1\abs{R\Pi}}\le CR^{d-1}$ if $\gamma=1$. For the cell with $K=\emptyset$ we have $\Omega_R=R\Pi$.
+\end{lemma}
+\begin{proof}
+Let $\Psi(x)=\min(1,\dist(x,\R^d\setminus R\Pi))$. The operators $\Psi F_\theta\Psi$ are admissible for $R\Pi$. Near a face, and away from the other faces, $\Psi$ is the function $\psi_0$ in rotated coordinates. On every face we take a cubic grid of side $2S$ and all cubes of the grid with a distance of at least $C$ from the relative boundary of the face. We regard them as the middle sections of $d$-dimensional cubes $Q_i$ of side $2S$. These are disjoint if $C$ is large, and in $Q_i$ we replace $R\Pi$ and $\Psi$ by the set and the function of the rotated cell, and we add the operators $\Gamma'_{\theta,i}$ of the cell. The new operators $\Gamma_\theta=\sum_i\Gamma'_{\theta,i}+\Psi F_\theta\Psi$, with the new function $\Psi$, satisfy
+\[
+ 0\le\Gamma_\theta\le\sum_i(1-\Psi^2)\one_{Q_i\cap\Omega_R}+\Psi^2\le\one_{\Omega_R} .
+\]
+The densities $\rho$ and $t$ are the sums of the densities of the terms. The $Q_i$ cover the faces up to a total area of at most $CR^{d-2}$. So their number is $(2S)^{1-d}\,\Per(\Pi)R^{d-1}+O(R^{d-2})$, and in every $Q_i$ the integral of the energy is $\Sigma$, which could still be negative at this point. By \eqref{eq:sea} the density of the energy is zero in the rest of $\R^d$, except in the walls at the parts of the faces that are not covered. The other claims are clear.
+\end{proof}
+
+\begin{lemma}\label{lem:positive}
+$s_{\gamma,d}>0$. For every bounded convex polytope $\Pi$ and every $\xi>0$ there are open sets $\Omega_R$ with $\abs{\Omega_R\triangle R\Pi}\le CR^{d-1}$ and
+\[
+ \cX_\gamma(\Omega_R)\le(s_{\gamma,d}+\xi)\,\Per(\Pi)\,R^{d-1}+CR^{d-2} ,
+\]
+where $C$ depends on $\Pi$ and $\xi$.
+\end{lemma}
+\begin{proof}
+The second claim follows from Lemma~\ref{lem:polytope} and the variational principle. For the first one let $\Pi=(0,1)^d$ and take the sets $\Omega_R$ of Lemma~\ref{lem:polytope} for an arbitrary cell. For $\abs z\le1$, $z\ne0$, let $k$ be the smallest integer with $k\abs z\ge4\sqrt d\,R$. If $R$ is large, then $\Omega_R$ and $\Omega_R+kz$ are disjoint, and since $\Omega_R\triangle(\Omega_R+kz)$ is contained in the union of the sets $(\Omega_R\triangle(\Omega_R+z))+iz$, $0\le i<k$,
+\[
+ \abs{\Omega_R\triangle(\Omega_R+z)}\ge\frac{2\abs{\Omega_R}}k\ge c\,\abs z\,R^{d-1} .
+\]
+By Lemma~\ref{lem:surface} $\cX_\gamma(\Omega_R)\ge c'R^{d-1}$ for large $R$, where $c'$ depends only on $d$ and $\gamma$. So Lemma~\ref{lem:polytope} gives $2d\,\Sigma\ge c'(2S)^{d-1}$ for every cell.
+\end{proof}
+
+\begin{lemma}\label{lem:flat}
+If $\gamma\ge\frac32$, then $s_{\gamma,d}\ge\frac14L_{\gamma,d-1}$.
+\end{lemma}
+\begin{proof}
+We use the argument of Weidl \cite{Weidl} with sections. Let $\Omega$ be open with finite measure. We write $x=(x',x_d)$, and let $\Omega(x')\subset\R$ be the section of $\Omega$ at $x'\in\R^{d-1}$. For $u\in H^1_0(\Omega)$ the function $u(x',\cdot)$ belongs to $H^1_0(\Omega(x'))$ for almost every $x'$. So on $H^1_0(\Omega)$ the form of $-\Delta_\Omega-1$ is at least the one of $-\Delta_{x'}\otimes1-W(x')$, where $W(x')=(-\partial_d^2-1)_-$ for the Dirichlet problem on $\Omega(x')$, extended by zero to $L^2(\R)$. By the inequality of Laptev and Weidl \cite[Theorem 3.1]{LW}, which holds for $\gamma\ge\frac32$ and operator-valued potentials with the constant $L_{\gamma,d-1}$,
+\[
+ S_\gamma(\Omega,1)\le L_{\gamma,d-1}\int_{\R^{d-1}}\Tr W(x')^\beta\dd x',\qquad\beta=\gamma+\tfrac{d-1}2 .
+\]
+Here $\dd x'$ is the Lebesgue measure. We have $L_{\gamma,d}=L_{\gamma,d-1}L_{\beta,1}$. If $\Omega(x')$ has components of the lengths $l_k$, then $L_{\beta,1}\abs{\Omega(x')}-\Tr W(x')^\beta=\sum_kf(l_k)$ with
+\[
+ f(l)=\frac l\pi\int_0^1(1-u^2)^\beta\dd u-\sum_{n\ge1}\Big(1-\frac{\pi^2n^2}{l^2}\Big)_+^\beta .
+\]
+This is the difference of an integral and a Riemann sum for a decreasing function. So $f\ge0$, and $f(l)\to\frac12$ as $l\to\infty$ by the Euler--Maclaurin formula. We get
+\begin{equation}\label{eq:slices}
+ \cX_\gamma(\Omega)\ge L_{\gamma,d-1}\int_{\R^{d-1}}\sum_kf(l_k(x'))\dd x' .
+\end{equation}
+Now let $0<h<1$, $\Pi=(0,1)^{d-1}\times(0,h)$, and let $\Omega_R$ be the sets in Lemma~\ref{lem:polytope} for a cell. If $x'\in(0,R)^{d-1}$ has a distance of more than $C$ from the boundary of this cube, then the section $\Omega_R(x')$ contains the interval $(C,hR-C)$. So one of its components has a length of at least $hR-2C$. As $R\to\infty$, \eqref{eq:slices} and Lemma~\ref{lem:polytope} give
+\[
+ \tfrac12L_{\gamma,d-1}\le\frac\Sigma{(2S)^{d-1}}\,\Per(\Pi)=\frac\Sigma{(2S)^{d-1}}\,\big(2+2(d-1)h\big) .
+\]
+With $h\to0$ this proves the claim.
+\end{proof}
+
+\subsection{A cube at a flat piece of the boundary}
+\begin{lemma}\label{lem:cube}
+Let $\Omega$ be open with $\abs\Omega<\infty$ and $\Gamma_\theta=\Gamma_\Omega^\theta$. Let $S\ge4w\ge4$, $\delta(x)=S-\max_i\abs{x_i}$, and let $\varphi=\sin(\frac\pi2\min(1,(\delta/w-1)_+))$. So $\varphi=0$ for $\delta\le w$ and $\varphi=1$ for $\delta\ge2w$. Then
+\[
+ s_{\gamma,d}\,(2S)^{d-1}\le\int\cB_\theta(\varphi^2)\dd m_\gamma(\theta)+C\,\frac{S^{d-1}}w+C\,\big|\{0<\delta<2w\}\cap(\Omega\triangle\cH)\big|+C\,w\,S^{d-2} .
+\]
+\end{lemma}
+\begin{proof}
+Let $\psi=(1-\varphi^2)^{1/2}\psi_0$, $O=(\Omega\cap\{\varphi\ne0\})\cup\{\psi\ne0\}$, $\Gamma'_\theta=\varphi\Gamma_\theta\varphi$ and $K=\{\delta\ge w\}$. Then $\varphi^2+\psi^2\le1$, and these are the data of a cell of size $S$. We integrate its energy over $Q_S$. By \eqref{eq:IMS} and \eqref{eq:sea} it is
+\[
+ \cB_\theta(\varphi^2)+\int\abs{\nabla\varphi}^2\rho\dd x+\rho_\theta\int_{Q_S}\abs{\nabla\psi}^2\dd x+L_\theta\int_{Q_S}\big(\one_O-\varphi^2\one_\Omega-\psi^2\big)\dd x .
+\]
+The functions $\varphi$ and $(1-\varphi^2)^{1/2}$ have gradients of at most $\frac Cw$, which vanish outside of $\{w\le\delta\le2w\}$. Since $\rho\le C$, the second term is at most $CS^{d-1}/w$. The third one is at most $CS^{d-1}/w$ plus $C$ times the volume of $\{0<\delta<2w,\,-1<x_d<0\}$, which is at most $CwS^{d-2}$. The integrand in the last term is zero for $\delta\ge2w$. For $\delta<2w$ it is zero at the points of $\Omega$ with $x_d\le-1$, and it is at most $1$ at the other points of $O$, which belong to $\Omega\triangle\cH$ or to the layer $-1<x_d<0$.
+\end{proof}
+
+\section{The lower bound}\label{sec:lower}
+The next proposition is Theorem~\ref{thm:lsc} after rescaling. In its proof we localize the energy with Lemma~\ref{lem:local} and cut out cubes at the reduced boundary of the limit set with Lemma~\ref{lem:cube}. De Giorgi's theorem says that the boundary is flat there on small scales.
+
+\begin{proposition}\label{prop:lower}
+Let $R_n\to\infty$, and let $E_n$ be open sets with bounded volumes and $\one_{E_n}\to\one_E$ in $L^1_{\rm loc}(\R^d)$. Then $\liminf R_n^{1-d}\,\cX_\gamma(R_nE_n)\ge s_{\gamma,d}\,\Per(E)$.
+\end{proposition}
+\begin{proof}
+We may assume that the limit inferior is finite, and by the choice of a subsequence that it is a limit. So $\cX_\gamma(R_nE_n)\le CR_n^{d-1}$, where in this proof $C$ may depend on the sequence.
+
+\emph{Step 1, the perimeter.} Let $\eta\ge0$ be a smooth function with support in the unit ball and $\int\eta\dd x=1$, $\eta_n(x)=R_n^d\eta(R_nx)$, and $u_n=\one_{E_n}*\eta_n$. We have $\nabla u_n(x)=\int(\one_{E_n}(x-y)-\one_{E_n}(x))\nabla\eta_n(y)\dd y$. With Lemma~\ref{lem:surface}
+\begin{equation}\label{eq:BV}
+\begin{split}
+ \norm{\nabla u_n}_1&\le CR_n^{d+1}\int_{\abs y\le1/R_n}\abs{E_n\triangle(E_n+y)}\dd y=CR_n^{1-d}\,V(R_nE_n)\le C ,\\
+ \norm{u_n-\one_{E_n}}_1&\le CR_n^{-d}\,V(R_nE_n)\le CR_n^{-1} .
+\end{split}
+\end{equation}
+So $u_n\to\one_E$ in $L^1_{\rm loc}$, and $\Per(E)\le\liminf\norm{\nabla u_n}_1<\infty$.
+
+\emph{Step 2, a limit measure.} Let $\cD_{\theta,n}$ and $\cB_{\theta,n}$ be the objects of Section~\ref{sec:excess} for $\Omega=R_nE_n$ and $\Gamma_\theta=\Gamma_\Omega^\theta$. We define measures by
+\[
+ \mu_n(A)=R_n^{1-d}\int\int_{R_nA}\cD_{\theta,n}(x)\dd x\dd m_\gamma(\theta) .
+\]
+They are nonnegative, and $\mu_n(\R^d)=R_n^{1-d}\cX_\gamma(R_nE_n)\le C$. For a subsequence $\mu_n\to\mu$ vaguely, and $\mu(\R^d)\le\lim\mu_n(\R^d)$. By Lemma~\ref{lem:local} and \eqref{eq:rho}, and since $R_n^{d-2}\log R_n=o(R_n^{d-1})$,
+\begin{equation}\label{eq:mu}
+ \mu(f)=\lim_{n\to\infty}R_n^{1-d}\int\cB_{\theta,n}\big(f_n(\cdot/R_n)\big)\dd m_\gamma(\theta)\qquad\text{if }f_n\to f\text{ in }C_c^\infty(\R^d) .
+\end{equation}
+
+\emph{Step 3, a cube.} Let $x\in\R^d$, let $Q$ be the open cube with center $x$ and side $2r$ and with an axis in the direction of a unit vector $\nu$, and let $\cH_x=\{y:(y-x)\cdot\nu<0\}$. Let $\abs\cdot_Q$ be the maximum norm in the axes of $Q$. We claim that for all $0<\omega\le\frac14$ and $w\ge1$
+\begin{equation}\label{eq:cube}
+ \mu(Q)\ge s_{\gamma,d}\,\big(2(1-2\omega)r\big)^{d-1}-C_1\Big(\frac1w+\omega\Big)r^{d-1}-\frac{C_1w}{\omega r}\,\abs{Q\cap(E\triangle\cH_x)} ,
+\end{equation}
+where $C_1$ depends only on $d$ and $\gamma$. To see this we take the function $\varphi$ of Lemma~\ref{lem:cube} for cubes that are a little smaller than $R_nQ$ and average over their size and position. The average varies on the scale $R_n$, so that \eqref{eq:mu} can be used, and in the average the layer at the boundary of the cubes has a small volume. The details are in Appendix~\ref{app:average}.
+
+\emph{Step 4, the reduced boundary.} Let $\beta$ be the restriction of the $(d-1)$-dimensional Hausdorff measure to the reduced boundary $\partial^*E$. So $\beta(\R^d)=\Per(E)$. Let $g$ be the density of the part of $\mu$ that is absolutely continuous with respect to $\beta$. By the differentiation theorem we have for $\beta$-almost every $x$ and all measurable sets $A_r\subset B_{\sqrt d\,r}(x)$
+\[
+ \mu(A_r)=g(x)\,\beta(A_r)+o\big(\beta(B_{\sqrt d\,r}(x))\big)\qquad(r\to0) .
+\]
+Let $\nu$ be the outer normal of $E$ at $x\in\partial^*E$. By De Giorgi's theorem $\beta(B_{\sqrt d\,r}(x))\le Cr^{d-1}$ for small $r$, and for the cubes $Q$ in Step 3 $\beta(Q)=(2r)^{d-1}(1+o(1))$ and $\abs{Q\cap(E\triangle\cH_x)}=o(r^d)$. We insert this into \eqref{eq:cube}, divide by $(2r)^{d-1}$ and let first $r\to0$, then $w\to\infty$ and then $\omega\to0$. This gives $g(x)\ge s_{\gamma,d}$. So $\mu(\R^d)\ge\int g\dd\beta\ge s_{\gamma,d}\Per(E)$.
+\end{proof}
+
+The proof shows more. If $y_n^k\in\R^d$, $k=1,\dots,N$, are sequences with $\abs{y_n^k-y_n^l}\to\infty$ for $k\ne l$, and $\one_{E_n-y_n^k}\to\one_{E^k}$ in $L^1_{\rm loc}$ for every $k$, then
+\begin{equation}\label{eq:profiles}
+ \liminf_{n\to\infty}R_n^{1-d}\,\cX_\gamma(R_nE_n)\ge s_{\gamma,d}\sum_{k=1}^N\Per(E^k) .
+\end{equation}
+In fact, Lemma~\ref{lem:local} and Step 3 are invariant under translations. So for every $k$ the measures $\mu_n(\cdot+y_n^k)$ have a vague limit $\mu^k$ for a subsequence, with $\mu^k(\R^d)\ge s_{\gamma,d}\Per(E^k)$. For every $r$ the balls $B_r(y_n^k)$, $k=1,\dots,N$, are disjoint for large $n$, and so $\lim\mu_n(\R^d)\ge\sum_k\mu^k(B_r(0))$. Then we let $r\to\infty$.
+
+\section{Proof of the theorems}\label{sec:proofs}
+The lower bounds for the excess $\cX_\gamma$ follow from Proposition~\ref{prop:lower}. What is missing is compactness, because a sequence of sets could split into several pieces that move away from each other. Lemma~\ref{lem:compact} shows that this does not happen for nearly optimal sets. By the isoperimetric inequality several pieces have a larger perimeter than one ball of the same total volume.
+
+\begin{proof}[Proof of Theorem~\ref{thm:lsc}]
+By \eqref{eq:scaling} this is Proposition~\ref{prop:lower} with $R_n=\lambda_n^{1/2}$ and $E_n=\Omega_n$. For the second claim we use Lemma~\ref{lem:flat}.
+\end{proof}
+
+If we use Theorem~\ref{thm:lsc} for a fixed bounded set with a Lipschitz boundary, for example for $B$, then \eqref{eq:FL} shows that $s_{\gamma,d}\le\frac14L_{\gamma,d-1}$. With Lemmas~\ref{lem:positive} and \ref{lem:flat} this proves the bounds for $s_{\gamma,d}$ and part (iii) of Theorem~\ref{thm:main}.
+
+\begin{lemma}\label{lem:compact}
+Let $R_n\to\infty$, and let $E_n$ be open sets of volume $1$ with $\limsup R_n^{1-d}\cX_\gamma(R_nE_n)\le s_{\gamma,d}\Per(B)$. Then $\inf_y\abs{E_n\triangle(B+y)}\to0$, and $R_n^{1-d}\cX_\gamma(R_nE_n)\to s_{\gamma,d}\Per(B)$.
+\end{lemma}
+\begin{proof}
+It is enough to find such a subsequence of every subsequence. Let $u_n$ be the functions in Step 1 of the proof of Proposition~\ref{prop:lower}. We have $0\le u_n\le1$, $\norm{u_n}_1=1$ and $\norm{\nabla u_n}_1\le C$. Let $q=1+\frac1d$. By H\"older's and Sobolev's inequalities we have for every unit cube $W$
+\[
+ \int_Wu_n^q\dd x\le C\Big(\int_Wu_n\dd x\Big)^{1/d}\int_W(\abs{\nabla u_n}+u_n)\dd x .
+\]
+Here we wrote $u_n^q=u_n^{1/d}\,u_n$ and used the norms in $L^d$ and $L^{d/(d-1)}$ of the two factors. Let $0<\eta<1$, and consider the unit cubes $W$ with corners in $\Z^d$. At most $1/\eta$ of them satisfy $\int_Wu_n\ge\eta$. We sum the inequality over all other cubes. Since $\abs{u_n^q-\one_{E_n}}\le q\abs{u_n-\one_{E_n}}$, the part of $E_n$ in these cubes has a volume of at most $C\eta^{1/d}+o(1)$, by \eqref{eq:BV}. For a subsequence the number of the cubes with $\int_Wu_n\ge\eta$ does not depend on $n$, and the distance of any two of them is bounded or goes to infinity. So there are $N\le1/\eta$, sequences $y_n^1,\dots,y_n^N$ with $\abs{y_n^k-y_n^l}\to\infty$ for $k\ne l$, and a radius $r$ such that the volume of $E_n$ outside of the balls $B_r(y_n^k)$ is at most $C\eta^{1/d}+o(1)$. By \eqref{eq:BV} and the compactness of the embedding of $BV$ into $L^1_{\rm loc}$ we may assume that $\one_{E_n-y_n^k}\to\one_{E^k}$ in $L^1_{\rm loc}$ for every $k$. Let $v_k=\abs{E^k}$. Then $1-C\eta^{1/d}\le\sum_kv_k\le1$. By \eqref{eq:profiles} and the isoperimetric inequality
+\[
+ \Per(B)\ge\sum_k\Per(E^k)\ge\Per(B)\sum_kv_k^{1-1/d}\ge\Per(B)\,\frac{1-C\eta^{1/d}}{(\max_kv_k)^{1/d}} .
+\]
+So for every small $\eta$ and a subsequence there are $y_n$ such that $\one_{E_n-y_n}\to\one_{E'}$ in $L^1_{\rm loc}$ with $\abs{E'}\ge(1-C\eta^{1/d})^d$. We take a sequence $\eta\to0$ and a diagonal sequence. If $\eta$ is so small that these volumes are larger than $\frac12$, then the points $y_n$ for different $\eta$ have a bounded distance. So we can take the same $y_n$ for all $\eta$, and then $\abs{E'}=1$. Since the volumes converge, $\one_{E_n-y_n}\to\one_{E'}$ in $L^1(\R^d)$. By Proposition~\ref{prop:lower} $\Per(E')\le\Per(B)$, so $E'$ is a ball up to a set of measure zero, and the last claim follows.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+By \eqref{eq:scaling} the claims (i) and (ii) are, with $R=\lambda^{1/2}$,
+\begin{equation}\label{eq:inf}
+ \inf_{\abs\Omega=R^d}\cX_\gamma(\Omega)=\big(s_{\gamma,d}\Per(B)+o(1)\big)R^{d-1} ,
+\end{equation}
+and the convergence of nearly optimal sets. The lower bound in \eqref{eq:inf} follows from Lemma~\ref{lem:compact}. For the upper bound let $\xi>0$, and let $\Pi$ be a convex polytope with $\abs\Pi=1$ and $\Per(\Pi)\le\Per(B)+\xi$. Let $\Omega_{R'}$ be the sets in Lemma~\ref{lem:positive}. There is $R'\le R$ with $R'\ge R-C$ and $R^d-CR^{d-1}\le\abs{\Omega_{R'}}\le R^d$, where $C$ may depend on $\xi$. Let $v=R^d-\abs{\Omega_{R'}}$, and let $\Omega$ be the union of $\Omega_{R'}$ and a cube of volume $v$ that is disjoint from it. The energies $\cX_\gamma$ of the two sets add up. For the cube we have $\cX_\gamma\le C(1+v)^{1-1/d}=o(R^{d-1})$, directly if $v<1$ and by Lemma~\ref{lem:polytope} for $\Pi=(0,1)^d$ and the cell with $K=\emptyset$ if $v\ge1$. So the left side of \eqref{eq:inf} is at most $(s_{\gamma,d}+\xi)(\Per(B)+\xi)R^{d-1}+o(R^{d-1})$, and $\xi$ is arbitrary. Now (ii) follows from Lemma~\ref{lem:compact}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sum}]
+Let $\Lambda=(j/\rho_1)^{2/d}$ and $R=\Lambda^{1/2}$. As in the proof of Theorem~\ref{thm:remainder} $K_dj^{1+2/d}=\Lambda j-L_{1,d}\Lambda^{1+d/2}$. For $\abs\Omega=1$
+\[
+ \sum_{i\le j}\lambda_i(\Omega)\ge\Lambda j-S_1(\Omega,\Lambda)=K_d\,j^{1+2/d}+\Lambda\,\cX_1(R\Omega) .
+\]
+We have $\abs{R\Omega}=R^d$. By \eqref{eq:inf} this gives the lower bound for $M_j$, since $\Lambda R^{d-1}=(j/\rho_1)^{1+1/d}$. For the upper bound let $\xi>0$ and $\Pi$ be as in the last proof, and take a cell for $\gamma=1$ with $\Sigma\le(s_{1,d}+\xi)(2S)^{d-1}$. By Lemma~\ref{lem:polytope} there are $R'$ with $R-C\le R'\le R$, an open set $\Omega_{R'}$ and an admissible operator $\Gamma_1$ for it with $j-CR^{d-1}\le\Tr\Gamma_1\le j$ and $\cX_1(\Gamma_1,\Omega_{R'})\le(s_{1,d}+\xi)(\Per(B)+\xi)R^{d-1}+CR^{d-2}$. Let $n=j-\Tr\Gamma_1$. If $n>0$, let $n'$ be the smallest integer with $n'\ge n$, and add a disjoint cube of volume $n'/\rho_1$ and $n/n'$ times the projection onto its first $n'$ Dirichlet eigenfunctions. The contribution to $\cX_1$ is at most $C(1+n)^{1-1/d}=o(R^{d-1})$, by the elementary form of Weyl's law with a remainder for a cube. So we have an open set $\Omega$ of volume $V=R^d(1+\epsilon)$ with $\abs\epsilon\le CR^{-1}$, and an admissible operator $\Gamma$ with trace $j$ and
+\[
+ \sum_{i\le j}\lambda_i(\Omega)\le\int t\dd x=j-L_{1,d}V+\cX_1(\Gamma,\Omega)=\frac{j}{d+2}\,(d-2\epsilon)+\cX_1(\Gamma,\Omega) .
+\]
+Here we used $\rho_1R^d=j$. The set $V^{-1/d}\Omega$ has the volume $1$, and the sum of its first $j$ eigenvalues is the left side multiplied by $V^{2/d}=\Lambda(1+\frac{2\epsilon}d+O(R^{-2}))$. The terms of first order in $\epsilon$ cancel. So
+\[
+ M_j\le K_d\,j^{1+2/d}+\Lambda\,(s_{1,d}+\xi)(\Per(B)+\xi)R^{d-1}+o(\Lambda R^{d-1}) ,
+\]
+and $\xi$ is arbitrary. For the last claim the first inequality in this proof shows that $\cX_1(R\Omega_j)\le(s_{1,d}\Per(B)+o(1))R^{d-1}$, and we use Lemma~\ref{lem:compact}.
+\end{proof}
+
+\section{Discussion}\label{sec:discussion}
+We have proved that the sets with the best sums of Dirichlet eigenvalues become round, whatever they look like at finite energy. The proof uses no regularity of the optimal sets, and it says nothing about it. It also leaves the constant $s_{\gamma,d}$ open for $1\le\gamma<\frac32$. We describe the problems that we find most natural.
+
+\subsection*{The surface constant}
+Let $r(\gamma)=4s_{\gamma,d}/L_{\gamma,d-1}$. We know that $0<r(\gamma)\le1$ for $\gamma\ge1$ and that $r(\gamma)=1$ for $\gamma\ge\frac32$. The function $r$ is nondecreasing. To see this, let $1\le\gamma<\gamma'$. There is a number $a>0$ with
+\[
+ (\lambda-E)_+^{\gamma'}=a\int_0^\lambda(\lambda-\mu)^{\gamma'-\gamma-1}(\mu-E)_+^\gamma\dd\mu\qquad(E\ge0),
+\]
+and therefore
+\[
+ \sup_{\abs\Omega=1}S_{\gamma'}(\Omega,\lambda)\le a\int_0^\lambda(\lambda-\mu)^{\gamma'-\gamma-1}\sup_{\abs\Omega=1}S_\gamma(\Omega,\mu)\dd\mu .
+\]
+We insert Theorem~\ref{thm:main}(i) on both sides. The integral turns $L_{\gamma,d}\,\mu^{\gamma+d/2}$ into $L_{\gamma',d}\,\lambda^{\gamma'+d/2}$ and $L_{\gamma,d-1}\,\mu^{\gamma+(d-1)/2}$ into $L_{\gamma',d-1}\,\lambda^{\gamma'+(d-1)/2}$, and we get $r(\gamma)\le r(\gamma')$. Thus everything reduces to the case $\gamma=1$ of eigenvalue sums. In every dimension we have $r(\gamma)>\frac15$ for all $\gamma\ge1$, see Appendix~\ref{app:fifth}.
+
+\begin{conjecture}[Value of the surface constant]\label{conj:wall}
+For all $d\ge2$ and all $\gamma\ge1$ we have $s_{\gamma,d}=\frac14L_{\gamma,d-1}$.
+\end{conjecture}
+
+For $\gamma\ge\frac32$ this is Theorem~\ref{thm:main}(iii), and by monotonicity it is enough to prove it for $\gamma=1$. There is a connection with a famous problem: the proof of Lemma~\ref{lem:flat} uses the condition $\gamma\ge\frac32$ only for the inequality of Laptev and Weidl in dimension $d-1$, so Conjecture~\ref{conj:wall} holds for all $d$ and $\gamma$ for which the Lieb--Thirring inequality of order $\gamma$ in dimension $d-1$ holds with the classical constant and for operator-valued potentials. For $\gamma=1$ and $d\ge4$ this is the operator-valued form of the conjecture of Lieb and Thirring \cite{LT}, see \cite{Frank21} for a review. For $d=2$, and for $d=3$ if $\gamma$ is close to one, the classical constant is too small in dimension $d-1$ \cite[Section~4.4]{Frank21}, and another idea is necessary.
+
+If the conjecture is false for some $\gamma$, then \eqref{eq:FL} shows that no fixed bounded set with a Lipschitz boundary is nearly optimal for all large $\lambda$, and we expect that nearly optimal sets have a boundary with structure on the scale $\lambda^{-1/2}$. Theorem~\ref{thm:main} shows that even in this case they are close to a ball.
+
+\subsection*{The optimal sets}
+Our proof uses compactness and gives no rate.
+
+\begin{question}[Rate of convergence]\label{q:rate}
+Let $\gamma\ge1$, and let $\Omega_\lambda$ be quasi-open sets of volume $1$ that maximize $S_\gamma(\cdot,\lambda)$. Is there a constant $C$ with $\inf_y\abs{\Omega_\lambda\triangle(B+y)}\le C\lambda^{-1/4}$ for all $\lambda\ge1$?
+\end{question}
+
+The exponent comes from the error in Lemma~\ref{lem:local}, which is smaller than the surface term by a factor of $\lambda^{-1/2}$, up to a logarithm. If both bounds in the proof of Theorem~\ref{thm:main}(i) had errors of this size, without the logarithm, then the perimeter of $\Omega_\lambda$, on a suitable scale, would exceed that of the ball by at most a constant times $\lambda^{-1/2}$. The sharp quantitative isoperimetric inequality of Fusco, Maggi and Pratelli \cite{FMP} bounds the square of the distance to the ball by this excess. The true exponent may be better.
+
+\begin{question}[The boundary of optimal sets]\label{q:boundary}
+Let $\Omega_j$ be quasi-open sets of volume $1$ that minimize $\lambda_1+\dots+\lambda_j$. Can one change them by sets of capacity zero such that they are connected for large $j$ and their boundaries converge to a sphere in the Hausdorff distance, after translations?
+\end{question}
+
+After such a change the boundary is smooth, for each $j$, outside a small closed set, which is empty for $d\le4$ \cite{BMPV,MTV}, but we know no estimate that is uniform in $j$. For nearly optimal sets the answer is no, as we have seen. Nor can one expect $\Omega_j$ to be a ball for large $j$: for $d\ge3$ and all $j$ outside a set of density zero the ball is not a minimizer \cite{GoelDrums}, and for $d=2$ it fails to be a minimizer for infinitely many $j$ \cite{Baur}.
+
+\subsection*{Other orders and other operators}
+The question of Frank and Larson \cite{FL3} is also about $0\le\gamma<1$ and about the Neumann Laplacian. For $\gamma<1$ the variational principle that we use in Section~\ref{sec:excess} is not available, because the function $(1-E)_+^\gamma$ of $E$ is then not convex. In \cite{GoelDrums} we replace it by a comparison with heat traces and prove parts (i) and (ii) of Theorem~\ref{thm:main} for $\frac{19}{20}\le\gamma<1$. For $\gamma=0$, which corresponds to the single eigenvalues, even the first term of the asymptotics is related to the conjecture of P\'olya.
+
+\begin{question}[Neumann Laplacian]\label{q:neumann}
+Let $\gamma\ge1$. Do the open sets of volume $1$ that minimize or nearly minimize the Riesz mean of order $\gamma$ of the Neumann Laplacian converge to a ball as the energy goes to infinity?
+\end{question}
+
+A surface term is known here as well for all open sets \cite{GoelPolya}. But functions in $H^1(\Omega)$ cannot be extended by zero to functions in $H^1(\R^d)$, and we do not know how to compare with a wall.
+
+The method is not restricted to the Laplacian. In \cite{GoelHoles} we prove a result of the same kind for the Hubbard model on the square and the simple cubic lattice. If we first let the repulsion go to infinity at a fixed number $j$ of holes, then the region that the holes form in an antiferromagnet converges to a ball as $j\to\infty$, after rescaling and translation.
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
+
+\appendix
+\section{Details of the localization}
+\subsection{The estimate \eqref{eq:mq}}\label{app:mq}
+We complete the proof of Lemma~\ref{lem:local} and use the notation there. The function $p\mapsto G(p,p)=\ip{e_p}{Ge_p}$ is between $0$ and $\abs\Omega\le CR^d$. By $\abs{\sqrt a-\sqrt b}^2\le\min(\abs{a-b},\abs{a-b}^2/a)$ we have
+\[
+ m_q(p)\le\min\Big(2\abs p\abs q+q^2,\ \frac{(2\abs p\abs q+q^2)^2}{\abs{p^2-\theta}}\Big)
+\]
+if $p^2-\theta$ has the sign for which $g(p)\neq0$, and otherwise the first bound holds, and $m_q(p)$ is zero unless $\abs{p^2-\theta}\le2\abs p\abs q+q^2$. Let $\abs q\le1$. The measure of the $p$ with $\abs p\le4$ and $\abs{p^2-\theta}\le\delta$ is at most $C\delta$. So the integral of $m_q$ over $\abs p\le4$ is at most $Cq^2(1+\log\frac1{\abs q})$. For $\abs p\ge4$ we have $m_q(p)\le Cq^2$ if $g=g_{\theta,+}$, and we use $\Tr\Gamma\le CR^d$, and $m_q(p)=0$ if $g=g_{\theta,-}$. For $\abs q\ge1$ we use $m_q(p)\le C(1+p^2+q^2)$ and the bound for $\int t$ if $g=g_{\theta,+}$, and $\int m_q\dd p\le C$ if $g=g_{\theta,-}$. This proves \eqref{eq:mq}.
+
+\subsection{The average over the cubes}\label{app:average}
+We prove \eqref{eq:cube} with the notation of Step 3 in the proof of Proposition~\ref{prop:lower}. Let $\zeta\ge0$ be a smooth function with support in $\{\abs y_Q<\omega^2r/w\}$ and $\int\zeta\dd y=1$. For $(1-2\omega)r\le r'\le(1-\omega)r$ and $y$ in the support of $\zeta$ let $\varphi_{r',y}$ be the function $\varphi$ of Lemma~\ref{lem:cube} for the cube with center $R_n(x+y)$ and side $2S=2r'R_n$, with an axis in the direction $\nu$. Let $f_n(z)$ be the mean of $\varphi_{r',y}(R_nz)^2$ over $r'$, with the constant weight, and over $y$, with the weight $\zeta$. As $n\to\infty$ the $f_n$ converge in $C_c^\infty(\R^d)$ to
+\[
+ f(z)=\int\zeta(y)\,\frac1{\omega r}\int_{(1-2\omega)r}^{(1-\omega)r}\one\big(\abs{z-x-y}_Q<r'\big)\dd r'\dd y ,
+\]
+and $0\le f\le\one_Q$. By \eqref{eq:mu}, the linearity of $\cB_{\theta,n}$ and Lemma~\ref{lem:cube}, $\mu(Q)\ge\mu(f)$ is at least the limit inferior of the mean of
+\[
+ R_n^{1-d}\Big(s_{\gamma,d}\,(2r'R_n)^{d-1}-C\frac{(r'R_n)^{d-1}}w-C\,\abs{Z_{r',y}\cap(R_nE_n\triangle R_n(\cH_x+y))}-C\,w\,(r'R_n)^{d-2}\Big) .
+\]
+Here $Z_{r',y}$ is the layer of the points in the cube with a distance of less than $2w$ from its boundary, in the maximum norm. For fixed $y$ every point belongs to the layers for a part of at most $2w/(\omega rR_n)$ of the $r'$. So the mean of the volume is at most
+\[
+ \frac{2w}{\omega rR_n}\,R_n^d\Big(\abs{Q\cap(E_n\triangle\cH_x)}+C\,\frac{\omega^2r}w\,r^{d-1}\Big) .
+\]
+This proves \eqref{eq:cube}.
+
+\section{Quasi-open sets and the surface constant}
+\subsection{Quasi-open sets}\label{app:quasi}
+Theorems~\ref{thm:remainder} to \ref{thm:lsc} also hold for quasi-open sets. Let $A$ be a quasi-open set of finite positive measure. It is contained in open sets $G$ for which $\delta=\abs{G\setminus A}$ is arbitrarily small, and $S_\gamma(A,\lambda)\le S_\gamma(G,\lambda)$. For Theorem~\ref{thm:remainder} we let $\delta\to0$. If $A$ depends on $\lambda$ and $\lambda\to\infty$, then we choose $\delta=o(\lambda^{-1/2})$. The first terms of the two sets differ by $o(\lambda^{\gamma+(d-1)/2})$ in this case, and the bounds for $G$ give the ones for $A$. In the theorems with a fixed volume we have $\abs A=1$, and we also scale $G$ to volume one. Since there are at most $C\lambda^{d/2}$ eigenvalues below $\lambda$, this changes the Riesz mean of $G$ by at most $C\delta\lambda^{\gamma+d/2}$, which is again $o(\lambda^{\gamma+(d-1)/2})$. If the sets $A$ are nearly optimal, then the scaled sets are nearly optimal, too, and they converge to a ball. A dilation maps balls to balls, and therefore the sets $G$ and $A$ converge to a ball, too. For the sums of the first $j$ eigenvalues we choose $\delta=o(j^{-1/d})$ in the same way. The opposite bounds hold for the larger class, because open sets are quasi-open.
+
+\subsection{A lower bound for the surface constant}\label{app:fifth}
+The proof of Lemma~\ref{lem:positive} gives no value for the lower bound on $s_{\gamma,d}$, but an explicit bound follows from \cite[Theorem~1.1]{GoelPolya}, which holds for all sets with the same constants. The results for a fixed set in \cite[Theorem~1.3]{GoelPolya} and \cite{GoelModes} have better constants, but they say nothing about cells.
+\begin{proposition}\label{prop:fifth}
+Let $d\ge2$, $\gamma\ge1$ and $\tau=\frac{d+2}{12}$. Then $s_{\gamma,d}\ge\frac12\tau^{1/2}L_{\gamma,d}$. For all $\gamma\ge1$ we have $s_{\gamma,d}>\frac15\cdot\frac14L_{\gamma,d-1}$.
+\end{proposition}
+\begin{proof}
+Let $G$ be the integral kernel of $(1-\tau\Delta)^{-1}$ in $\R^d$. It is positive and has integral one. By \cite[Theorem~1.1]{GoelPolya}
+\[
+ \cX_\gamma(\Omega)\ge\tfrac12L_{\gamma,d}\int G(z)\,\abs{\Omega\triangle(\Omega+z)}\dd z
+\]
+for all open sets $\Omega$ of finite measure. Take a cell, and let $\Omega_R$ be the sets of Lemma~\ref{lem:polytope} for $\Pi=(0,1)^d$. Let $\epsilon>0$, and let $k$ be the smallest integer with $k\ge\epsilon R$. Then
+\[
+ \abs{\Omega_R\triangle(\Omega_R+z)}\ge\frac1k\abs{\Omega_R\triangle(\Omega_R+kz)}\ge\frac1k\Big(\abs{R\Pi\triangle(R\Pi+kz)}-CR^{d-1}\Big) .
+\]
+We divide by $R^{d-1}$ and let first $R\to\infty$ and then $\epsilon\to0$. The limit inferior of the left side is at least the integral of $\abs{\nu\cdot z}$ over $\partial\Pi$, where $\nu$ is the normal. Since $\int G(z)\abs{\nu\cdot z}\dd z=\tau^{1/2}$ for every unit vector $\nu$, Fatou's lemma, the variational principle and Lemma~\ref{lem:polytope} give $\Sigma\ge\frac12\tau^{1/2}L_{\gamma,d}\,(2S)^{d-1}$ for every cell. This proves the first claim. For $\gamma=1$ it gives $r(1)\ge2\tau^{1/2}L_{1,d}/L_{1,d-1}$ for the quotient $r$ of Section~\ref{sec:discussion}. This is $\sqrt3/8>\frac15$ for $d=2$. For $d\ge3$ the logarithmic convexity of the Gamma function shows that it is at least $\big(\frac{d+1}{d+2}\big)^{1/2}(6\pi)^{-1/2}>\frac15$. Since $r$ is nondecreasing, the second claim follows.
+\end{proof}
+
+\begin{thebibliography}{99}
+\bibitem{Baur} M. Baur, Sums of Dirichlet eigenvalues in proximity of the disk and the ball, preprint, 2026, \href{https://arxiv.org/abs/2610.13256}{arXiv:2610.13256}.
+\bibitem{Berezin} F. A. Berezin, Covariant and contravariant symbols of operators, Izv. Akad. Nauk SSSR Ser. Mat. \textbf{36} (1972), 1134--1167.
+\bibitem{Bucur} D. Bucur, Minimization of the $k$-th eigenvalue of the Dirichlet Laplacian, Arch. Ration. Mech. Anal. \textbf{206} (2012), 1073--1083.
+\bibitem{Bucur17} D. Bucur, Existence results, in: A. Henrot (ed.), Shape Optimization and Spectral Theory, De Gruyter Open, Warsaw, 2017, 13--28.
+\bibitem{BMPV} D. Bucur, D. Mazzoleni, A. Pratelli and B. Velichkov, Lipschitz regularity of the eigenfunctions on optimal domains, Arch. Ration. Mech. Anal. \textbf{216} (2015), 117--151.
+\bibitem{CES} B. Colbois and A. El Soufi, Extremal eigenvalues of the Laplacian on Euclidean domains and closed surfaces, Math. Z. \textbf{278} (2014), 529--546, \href{https://arxiv.org/abs/1403.1993}{arXiv:1403.1993}.
+\bibitem{Frank21} R. L. Frank, The Lieb--Thirring inequalities: recent results and open problems, in: Nine Mathematical Challenges, Proc. Sympos. Pure Math. \textbf{104}, Amer. Math. Soc., Providence, 2021, 45--86, \href{https://arxiv.org/abs/2007.09326}{arXiv:2007.09326}.
+\bibitem{FL1} R. L. Frank and S. Larson, Two-term spectral asymptotics for the Dirichlet Laplacian in a Lipschitz domain, J. Reine Angew. Math. \textbf{766} (2020), 195--228, \href{https://arxiv.org/abs/1901.09771}{arXiv:1901.09771}.
+\bibitem{FL2} R. L. Frank and S. Larson, Riesz means asymptotics for Dirichlet and Neumann Laplacians on Lipschitz domains, Invent. Math. \textbf{241} (2025), 999--1079, \href{https://arxiv.org/abs/2407.11808}{arXiv:2407.11808}.
+\bibitem{FLc} R. L. Frank and S. Larson, Semiclassical inequalities for Dirichlet and Neumann Laplacians on convex domains, Comm. Pure Appl. Math. \textbf{79} (2026), 762--822, \href{https://arxiv.org/abs/2410.04769}{arXiv:2410.04769}.
+\bibitem{FL3} R. L. Frank and S. Larson, An asymptotic shape optimization problem for Riesz means of Laplace eigenvalues, Rev. Math. Phys. (2026), 2661007, \href{https://doi.org/10.1142/S0129055X26610076}{doi:10.1142/S0129055X26610076}, \href{https://arxiv.org/abs/2604.18262}{arXiv:2604.18262}.
+\bibitem{FLP} R. L. Frank, S. Larson and P. Pfeiffer, Improved semiclassical eigenvalue estimates for the Laplacian and the Landau Hamiltonian, J. Spectr. Theory \textbf{16} (2026), 243--270, \href{https://arxiv.org/abs/2502.02388}{arXiv:2502.02388}.
+\bibitem{Freitas} P. Freitas, Asymptotic behaviour of extremal averages of Laplacian eigenvalues, J. Stat. Phys. \textbf{167} (2017), 1511--1518.
+\bibitem{FMP} N. Fusco, F. Maggi and A. Pratelli, The sharp quantitative isoperimetric inequality, Ann. of Math. (2) \textbf{168} (2008), 941--980.
+\bibitem{GLW} L. Geisinger, A. Laptev and T. Weidl, Geometrical versions of improved Berezin--Li--Yau inequalities, J. Spectr. Theory \textbf{1} (2011), 87--109, \href{https://arxiv.org/abs/1010.2683}{arXiv:1010.2683}.
+\bibitem{GW} L. Geisinger and T. Weidl, Universal bounds for traces of the Dirichlet Laplace operator, J. Lond. Math. Soc. \textbf{82} (2010), 395--419, \href{https://arxiv.org/abs/0909.1266}{arXiv:0909.1266}.
+\bibitem{GoelDrums} D. Goel, Drums with the best tone averages become round, yet in 3D and higher ellipsoids beat the ball at almost every eigenvalue sum, preprint, December 2026, \href{https://doi.org/10.5281/zenodo.25651651}{doi:10.5281/zenodo.25651651}.
+\bibitem{GoelModes} D. Goel, A positive fraction of every drum's modes obeys P\'olya's (1954) conjecture, and so do all Riesz means from order 19/20, preprint, December 2026, \href{https://hexagonmath.org/2612.09833}{hexagonmath.org/2612.09833}, \href{https://doi.org/10.5281/zenodo.25660977}{doi:10.5281/zenodo.25660977}.
+\bibitem{GoelPolya} D. Goel, P\'olya's (1954) conjecture holds for sums of Dirichlet eigenvalues on every finite-volume open set, preprint, December 2026, \href{https://hexagonmath.org/2612.08079}{hexagonmath.org/2612.08079}, \href{https://doi.org/10.5281/zenodo.25628497}{doi:10.5281/zenodo.25628497}.
+\bibitem{GoelHoles} D. Goel, Strong enough repulsion makes large drops of holes round in the square and cubic Hubbard models, preprint, December 2026, \href{https://hexagonmath.org/2612.10813}{hexagonmath.org/2612.10813}, \href{https://doi.org/10.5281/zenodo.25589815}{doi:10.5281/zenodo.25589815}.
+\bibitem{Henrot} A. Henrot (ed.), Shape Optimization and Spectral Theory, De Gruyter Open, Warsaw, 2017.
+\bibitem{KVW} H. Kova\v r\'{\i}k, S. Vugalter and T. Weidl, Two dimensional Berezin--Li--Yau inequalities with a correction term, Comm. Math. Phys. \textbf{287} (2009), 959--981, \href{https://arxiv.org/abs/0802.2792}{arXiv:0802.2792}.
+\bibitem{LW} A. Laptev and T. Weidl, Sharp Lieb--Thirring inequalities in high dimensions, Acta Math. \textbf{184} (2000), 87--111.
+\bibitem{Larson} S. Larson, Asymptotic shape optimization for Riesz means of the Dirichlet Laplacian over convex domains, J. Spectr. Theory \textbf{9} (2019), 857--895. Erratum: J. Spectr. Theory \textbf{11} (2021), 1987--1991, \href{https://arxiv.org/abs/1611.05680}{arXiv:1611.05680}.
+\bibitem{LY} P. Li and S. T. Yau, On the Schr\"odinger equation and the eigenvalue problem, Comm. Math. Phys. \textbf{88} (1983), 309--318.
+\bibitem{LT} E. H. Lieb and W. E. Thirring, Inequalities for the moments of the eigenvalues of the Schr\"odinger Hamiltonian and their relation to Sobolev inequalities, in: Studies in Mathematical Physics, Princeton Univ. Press, Princeton, 1976, 269--303.
+\bibitem{MP} D. Mazzoleni and A. Pratelli, Existence of minimizers for spectral problems, J. Math. Pures Appl. \textbf{100} (2013), 433--453.
+\bibitem{MTV} D. Mazzoleni, S. Terracini and B. Velichkov, Regularity of the optimal sets for some spectral functionals, Geom. Funct. Anal. \textbf{27} (2017), 373--426.
+\bibitem{Melas} A. D. Melas, A lower bound for sums of eigenvalues of the Laplacian, Proc. Amer. Math. Soc. \textbf{131} (2003), 631--636.
+\bibitem{OWR} Problems from the Oberwolfach workshop on low eigenvalues of Laplace and Schr\"odinger operators, in: Low Eigenvalues of Laplace and Schr\"odinger Operators, Oberwolfach Rep. \textbf{6} (2009), 355--428, \href{https://doi.org/10.4171/OWR/2009/06}{doi:10.4171/OWR/2009/06}.
+\bibitem{Polya} G. P\'olya, On the eigenvalues of vibrating membranes, Proc. London Math. Soc. (3) \textbf{11} (1961), 419--433.
+\bibitem{WX} Y. Wang and H. Xie, Improved Berezin--Li--Yau bounds for Dirichlet eigenvalues via Fourier coupling and frequency concentration, preprint, 2026, \href{https://arxiv.org/abs/2611.01741}{arXiv:2611.01741}.
+\bibitem{Weidl} T. Weidl, Improved Berezin--Li--Yau inequalities with a remainder term, in: Spectral Theory of Differential Operators, Amer. Math. Soc. Transl. Ser. 2 \textbf{225} (2008), 253--263, \href{https://arxiv.org/abs/0711.4925}{arXiv:0711.4925}.
+\end{thebibliography}
+
+\end{document}
